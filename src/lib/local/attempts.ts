@@ -24,6 +24,7 @@ export async function createLocalAttempt(exam: LocalExam, config: AttemptConfig,
   const attempt: LocalAttempt = {
     id: crypto.randomUUID(),
     examId: exam.id,
+    cloudOwnerId: exam.cloudOwnerId ?? null,
     status: "in_progress",
     config: { ...config, questionCount: questions.length },
     questionOrder: questions.map((question) => question.id),
@@ -36,6 +37,7 @@ export async function createLocalAttempt(exam: LocalExam, config: AttemptConfig,
     score: null,
     percentage: null,
     durationSeconds: null,
+    updatedAt: startedAt.toISOString(),
   };
   await db.attempts.add(attempt);
   return attempt;
@@ -65,6 +67,7 @@ export async function submitLocalAttempt(attempt: LocalAttempt, exam: LocalExam)
     score: grade.correct,
     percentage: grade.percentage,
     durationSeconds: Math.max(0, Math.round((submittedAt.getTime() - new Date(attempt.startedAt).getTime()) / 1000)),
+    updatedAt: submittedAt.toISOString(),
   };
   await db.attempts.put(next);
   return next;

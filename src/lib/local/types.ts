@@ -4,6 +4,7 @@ export type LocalQuestion = ExtractedQuestion & { id: string };
 
 export type LocalExam = {
   id: string;
+  cloudOwnerId?: string | null;
   title: string;
   originalTitle: string;
   category: string | null;
@@ -32,6 +33,7 @@ export type LocalResponse = {
 export type LocalAttempt = {
   id: string;
   examId: string;
+  cloudOwnerId?: string | null;
   status: "in_progress" | "submitted" | "expired";
   config: AttemptConfig;
   questionOrder: string[];
@@ -44,4 +46,5 @@ export type LocalAttempt = {
   score: number | null;
   percentage: number | null;
   durationSeconds: number | null;
+  updatedAt?: string;
 };

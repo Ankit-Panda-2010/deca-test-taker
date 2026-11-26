@@ -10,9 +10,9 @@ const localDatabase = readFileSync(path.join(root, "src/lib/local/db.ts"), "utf8
 const extractionRoute = readFileSync(path.join(root, "src/app/api/local-extract/route.ts"), "utf8");
 
 describe("local-first boundaries", () => {
-  it("has no cloud database, authentication, or AI SDK dependency", () => {
-    expect(Object.keys(packageJson.dependencies)).not.toContain("@supabase/ssr");
-    expect(Object.keys(packageJson.dependencies)).not.toContain("@supabase/supabase-js");
+  it("adds optional Supabase sync without introducing an AI dependency", () => {
+    expect(Object.keys(packageJson.dependencies)).toContain("@supabase/ssr");
+    expect(Object.keys(packageJson.dependencies)).toContain("@supabase/supabase-js");
     expect(Object.keys(packageJson.dependencies)).not.toContain("openai");
   });
 

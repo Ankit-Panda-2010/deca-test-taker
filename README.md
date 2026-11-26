@@ -1,13 +1,14 @@
 # DECA Prep
 
-DECA Prep turns a text-based DECA practice-exam PDF into an interactive test that runs locally. There are no accounts, cloud database, Supabase project, API keys, or environment variables to configure.
+DECA Prep turns a text-based DECA practice-exam PDF into an interactive test. It works local-first and can use Google sign-in plus Supabase to sync exams, PDFs, attempts, answer reviews, and performance-indicator analytics between devices.
 
 ## Data and hosting
 
-- The original PDF, extracted questions, edits, attempts, and results are stored in this browser's IndexedDB database.
-- Clearing browser/site data removes the library, so keep the original PDFs as backups.
+- The original PDF, extracted questions, edits, attempts, and results are cached in this browser's IndexedDB database.
+- Signed-in users also receive a private Supabase backup. Row-level security restricts database rows and Storage objects to the authenticated owner.
+- Unsigned use still works. Clearing browser data removes unsigned work, so keep the original PDFs as backups.
 
-When running locally, PDF parsing happens in the local Next.js process. When deployed to Vercel, a PDF is sent to the Vercel function for one-time parsing, but the app does not store it in a cloud database. The current Vercel-compatible upload limit is 4 MB.
+When running locally, PDF parsing happens in the local Next.js process. When deployed to Vercel, a PDF is sent to the Vercel function for deterministic parsing. Signed-in copies are then stored in the private `exam-pdfs` bucket. The upload limit is 4 MB.
 
 ## Run it
 
@@ -18,7 +19,18 @@ pnpm install
 pnpm dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000). Import a PDF and start practicing—no sign-up step is involved.
+Then open [http://localhost:3000](http://localhost:3000). You can import and practice without signing in.
+
+## Supabase and Google sign-in
+
+1. Create a Supabase project.
+2. Run [`supabase/migrations/20261125000000_accounts_and_test_sync.sql`](supabase/migrations/20261125000000_accounts_and_test_sync.sql) in the SQL editor, or apply it with the Supabase CLI.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
+4. In Supabase Authentication, enable Google and enter the Google OAuth client ID and secret.
+5. In Google Cloud, add the callback URL shown on Supabase's Google provider page as an authorized redirect URI.
+6. In Supabase URL Configuration, allow `http://localhost:3000/auth/callback` for development and `https://your-domain/auth/callback` for production.
+
+Only the publishable key belongs in the app. Do not add a service-role key to any `NEXT_PUBLIC_` variable.
 
 ## Supported PDFs
 
@@ -28,7 +40,7 @@ Scanned image-only PDFs are intentionally rejected. Run OCR on the PDF first, th
 
 ## Deploy to Vercel
 
-Import this repository into Vercel and deploy with the default Next.js settings. No environment variables, database, storage bucket, or user accounts are required. The repository includes the PDF.js worker tracing needed by the extraction route.
+Import this repository into Vercel, add the two public Supabase environment variables, and deploy with the default Next.js settings. Add the production callback URL to the Supabase redirect allow list. The repository includes the PDF.js worker tracing needed by the extraction route.
 
 ## Useful commands
 
@@ -48,7 +60,8 @@ DECA_SAMPLE_PDF_PATH='/Users/ankit/Downloads/deca test.pdf' pnpm test -- sample-
 ## Implementation
 
 - Next.js App Router, React, strict TypeScript, and Tailwind CSS
-- Dexie/IndexedDB for durable browser-local storage
+- Dexie/IndexedDB for the local cache
+- Supabase Auth, Postgres, Storage, RLS, and automatic two-way account sync
 - PDF.js for server-side text extraction
 - Zod for parser and attempt validation
 - Vitest for unit and sample-PDF integration tests
